@@ -1,33 +1,25 @@
 # Model Dermatology REST API
 
-Python client for the **Model Dermatology** classification REST API.  
+**License:** This API is free to use for any purpose, including commercial use. No restrictions apply.
 
 > **Important:** The API expects a square (`256x256`) image. The provided `modelderm()` function center-crops and resizes input images before sending them to the server.
 
 ---
 
-## Performance (Edinburgh Dataset)
+## TEST = Edinburgh Dataset
 
 | Model | Top-1 (%) | Top-3 (%) | Top-5 (%) | Malignancy (AUC) |
 | :--- | :---: | :---: | :---: | :---: |
 | Build2018 (JID 2020) | 57.2 | 81.8 | 88.7 | 0.939 |
 | Build2019 (JAMA Dermatology 2019) | 54.5 | 79.6 | 86.4 | 0.946 |
 | Build2020 (Plos Medicine 2020) | 58.9 | 82.0 | 89.3 | 0.952 |
-| Build2022 (Mobile) | 59.4 | 81.6 | 88.7 | 0.942 |
+| **Build2022 Flash (THIS API)** | **59.4** | **81.6** | **88.7** | **0.942** |
 | Build2024 (npj Digital Medicine 2025) | 67.5 | 86.8 | 91.8 | 0.961 |
 | Build2025 (JAMA Dermatology 2026) | 72.4 | 90.2 | 94.2 | 0.967 |
 
 ---
 
 ## Usage
-
-### 1. Run the Example Script
-
-```bash
-python test.py
-```
-
-### 2. Use as a Python Module
 
 ```python
 import cv2
@@ -44,7 +36,6 @@ print(format_topdx(res))
 img = cv2.imread("./testimgs/1.jpg", cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
 res = modelderm(server_url, api_key, img, filename="1.jpg").decode("unicode_escape")
 print(format_topdx(res))
-
 ```
 
 ---
