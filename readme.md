@@ -13,10 +13,11 @@
 | Build2018 (JID 2020) | 57.2 | 81.8 | 88.7 | 0.939 |
 | Build2019 (JAMA Dermatology 2019) | 54.5 | 79.6 | 86.4 | 0.946 |
 | Build2020 (Plos Medicine 2020) | 58.9 | 82.0 | 89.3 | 0.952 |
-| **Build2022 Flash (THIS API)** | **59.4** | **81.6** | **88.7** | **0.942** |
+| **Build2022 Flash** | **59.4** | **81.6** | **88.7** | **0.942** |
 | Build2024 (npj Digital Medicine 2025) | 67.5 | 86.8 | 91.8 | 0.961 |
 | Build2025 (JAMA Dermatology 2026) | 72.4 | 90.2 | 94.2 | 0.967 |
 
+*Note: This API uses an INT8 quantization-aware trained (QAT) version of the Build2022 Flash model.*
 ---
 
 ## Usage
