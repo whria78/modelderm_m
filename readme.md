@@ -20,28 +20,7 @@
 *Note: This API uses an INT8 quantization-aware trained (QAT) version of the Build2022 Flash model.*
 ---
 
-## Usage
-
-```python
-import cv2
-from test import modelderm, format_topdx
-
-server_url = "https://t.modelderm.com/api_m"
-api_key = "test"
-
-# 1) Local file path
-res = modelderm(server_url, api_key, "./testimgs/1.jpg").decode("unicode_escape")
-print(format_topdx(res))
-
-# 2) OpenCV / NumPy array
-img = cv2.imread("./testimgs/1.jpg", cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
-res = modelderm(server_url, api_key, img, filename="1.jpg").decode("unicode_escape")
-print(format_topdx(res))
-```
-
----
-
-## Console Output
+## test.py
 
 ```text
 ### 5 files found in ./testimgs.
