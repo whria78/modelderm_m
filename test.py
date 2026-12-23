@@ -91,7 +91,7 @@ DX_MAP = {
     "impetigo": "Impetigo",
     "infantileeczema": "Infantile eczema",
     "inflammedcyst": "Inflammed cyst",
-    "ingrowingnail": "Ingrowing nail",
+    "ingrowingnail": "Ingrown nail",
     "insectbite": "Insect bite",
     "intertrigo": "Intertrigo",
     "irritatedlentigosebk": "Irritated lentigo or seborrheic keratosis",
