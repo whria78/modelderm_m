@@ -4,7 +4,7 @@
 ###
 
 
-server_url = 'https://t.modelderm.com/api_m'
+server_url = 'https://app.whria.net/api_m'
 api_key = ""
 
 import os
