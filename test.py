@@ -263,11 +263,15 @@ def modelderm(url, api_key, img_input, meta=None, filename="image.webp", timeout
     if img is None:
         raise ValueError(f"Failed to load image: {img_input}")
 
-    # 2. Preprocess (center-crop; resize to 256x256 for /api_m)
+    # 2. Preprocess (center-crop; 256x256 for /api_m, max 1500x1500 for /api_m2)
     is_m2 = urlparse(url).path.rstrip("/").endswith("/api_m2")
     crop_img = get_center(img)
-    if not is_m2:
+    if is_m2:
+        if crop_img.shape[0] > 1500:
+            crop_img = cv2.resize(crop_img, (1500, 1500), interpolation=cv2.INTER_AREA)
+    else:
         crop_img = cv2.resize(crop_img, (256, 256), interpolation=cv2.INTER_CUBIC)
+        
 
     # 3. Encode as WebP and send POST request
     imencoded = cv2.imencode(".webp", crop_img)[1].tobytes()
