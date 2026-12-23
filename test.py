@@ -235,11 +235,9 @@ def modelderm(url, api_key, img_input, meta=None, filename="image.webp", timeout
 
     Args:
         url (str): Endpoint URL (e.g., 'https://app.whria.net/api_m' or '.../api_m2').
-        api_key (str): API authentication key.
+        api_key (str) = "test"
         img_input (str | np.ndarray): Local file path, image URL, or OpenCV/NumPy image array.
-        meta (dict, optional): Metadata for /api_m2 (e.g., {'birth': 1980, 'sex': 'm', 'location': 'arm'}).
         filename (str, optional): Filename sent to the server when img_input is a NumPy array.
-        timeout (int | float): Request timeout in seconds.
 
     Returns:
         dict: Parsed JSON response containing 'error_msg', 'cnn', and 'rcnn'.
@@ -344,13 +342,6 @@ if __name__ == "__main__":
     for idx, img_path in enumerate(img_list, start=1):
         print(f"({idx}/{len(img_list)}) {img_path}")
         result = modelderm(api_m2_url, API_KEY, img_path)
-        # Optional metadata: modelderm(api_m2_url, API_KEY, img_path, meta={"birth": 1980, "sex": "m"})
         print(format_result(result))
-
-    # Example 3: OpenCV (NumPy) array or Image URL
-    # img_cv2 = cv2.imread(img_list[0], cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
-    # result = modelderm(api_m_url, API_KEY, img_cv2, filename=os.path.basename(img_list[0]))
-    # result = modelderm(api_m_url, API_KEY, "https://example.com/sample.jpg")
-    # print(format_result(result))
 
     print("\nFINISHED")
