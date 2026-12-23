@@ -1,13 +1,13 @@
 # Model Dermatology REST API
 
-**License & Privacy:** This API is **free** to use for any purpose, including commercial use. For statistical purposes, request metadata and prediction results may be stored, **but submitted images are never stored on the server**.
+This API is **free** to use for any purpose, including commercial use. For statistical purposes, request metadata and prediction results may be stored, **but submitted images are never stored on the server**.
 
 ## Endpoints
 
 | Endpoint | Model | Input Image | Notes |
 | :--- | :--- | :--- | :--- |
-| `/api_m` | **Build2022 Flash** | Square (`256x256`) | INT8 QAT model (CNN classification) |
-| `/api_m2` | **Build2025** | Square (max `1500x1500`) | CNN + R-CNN lesion detection. **Per-IP rate limits apply due to limited GPU resources.** |
+| `/api_m` | **Build2022 Flash** | Square (`256x256`) |  |
+| `/api_m2` | **Build2025** | Square (max `1500x1500`) | **Per-IP rate limits apply due to limited GPU resources.** |
 
 > **Important:** The provided `modelderm()` function automatically center-crops input images (resizing to `256x256` for `/api_m`, or downscaling to at most `1500x1500` for `/api_m2`) before sending them to the server.
 
@@ -56,8 +56,6 @@
     Top 3: Seborrheic keratosis - 4.3%
     Top 4: Nonspecific (normal) - 1.6%
     Top 5: Lentigo - 1.2%
-
-FINISHED
 ```
 
 ---
