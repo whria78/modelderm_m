@@ -293,7 +293,7 @@ def format_result(result, top_k=5):
     # CNN result
     cnn = result.get("cnn") or {}
     lines.append(
-        f"  [CNN] malignancy: {cnn.get('malignancy_output', 0):.1f}%, "
+        f"  [CNN] malignancy: {cnn.get('malignancy_output', 0):.1f}, "
         f"fine: {cnn.get('fine_output', 0):.1f}%"
     )
     for idx, (dx_code, pred) in enumerate(cnn.get("predictions", [])[:top_k], start=1):
@@ -304,7 +304,7 @@ def format_result(result, top_k=5):
         bbox = f"({box['x1']:.1f}, {box['y1']:.1f}, {box['x2']:.1f}, {box['y2']:.1f})"
         lines.append(
             f"  [RCNN #{box_idx}] bbox={bbox}, "
-            f"malignancy: {box.get('malignancy_output', 0):.1f}%, "
+            f"malignancy: {box.get('malignancy_output', 0):.1f}, "
             f"fine: {box.get('fine_output', 0):.1f}%"
         )
         for idx, (dx_code, pred) in enumerate(box.get("predictions", [])[:top_k], start=1):
