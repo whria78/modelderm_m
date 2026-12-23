@@ -35,7 +35,7 @@
 
 --- [Example 1] /api_m ([https://app.whria.net/api_m](https://app.whria.net/api_m)) ---
 (1/1) ./testimgs/1.jpg
-  [CNN] malignancy: 18.1%, fine: 100.0%
+  [CNN] malignancy: 18.1%, fine: 100.0
     Top 1: Melanocytic nevus - 68.3%
     Top 2: Dysplastic nevus - 15.3%
     Top 3: Melanonychia - 9.3%
@@ -44,13 +44,13 @@
 
 --- [Example 2] /api_m2 ([https://app.whria.net/api_m2](https://app.whria.net/api_m2)) ---
 (1/1) ./testimgs/1.jpg
-  [CNN] malignancy: 4.4%, fine: 99.0%
+  [CNN] malignancy: 4.4, fine: 99.0
     Top 1: Melanocytic nevus - 85.0%
     Top 2: Dysplastic nevus - 10.8%
     Top 3: Nonspecific (normal) - 1.1%
     Top 4: Seborrheic keratosis - 0.7%
     Top 5: Mucosal melanotic macule - 0.6%
-  [RCNN #1] bbox=(25.3, 15.3, 212.8, 202.8), malignancy: 5.5%, fine: 99.0%
+  [RCNN #1] bbox=(25.3, 15.3, 212.8, 202.8), malignancy: 5.5, fine: 99.0
     Top 1: Melanocytic nevus - 72.8%
     Top 2: Dysplastic nevus - 15.5%
     Top 3: Seborrheic keratosis - 4.3%
