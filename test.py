@@ -14,7 +14,7 @@ import requests
 
 ### Configuration ###
 BASE_URL = "https://app.whria.net"
-API_KEY = ""  # Enter your API key
+API_KEY = "test"  # Enter your API key
 
 
 # Mapping from dx_code to English diagnosis name
@@ -294,7 +294,7 @@ def format_result(result, top_k=5):
     cnn = result.get("cnn") or {}
     lines.append(
         f"  [CNN] malignancy: {cnn.get('malignancy_output', 0):.1f}, "
-        f"fine: {cnn.get('fine_output', 0):.1f}%"
+        f"fine: {cnn.get('fine_output', 0):.1f}"
     )
     for idx, (dx_code, pred) in enumerate(cnn.get("predictions", [])[:top_k], start=1):
         lines.append(f"    Top {idx}: {dxcode_to_dxname(dx_code)} - {pred * 100:.1f}%")
@@ -305,7 +305,7 @@ def format_result(result, top_k=5):
         lines.append(
             f"  [RCNN #{box_idx}] bbox={bbox}, "
             f"malignancy: {box.get('malignancy_output', 0):.1f}, "
-            f"fine: {box.get('fine_output', 0):.1f}%"
+            f"fine: {box.get('fine_output', 0):.1f}"
         )
         for idx, (dx_code, pred) in enumerate(box.get("predictions", [])[:top_k], start=1):
             lines.append(f"    Top {idx}: {dxcode_to_dxname(dx_code)} - {pred * 100:.1f}%")
