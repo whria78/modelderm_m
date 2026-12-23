@@ -1,24 +1,20 @@
 ###
-### Model Dermatology REST API
+### Model Dermatology REST API Example (/api_m & /api_m2)
 ### Han Seung Seog (whria78@snu.ac.kr)
 ###
 
-
-server_url = 'https://app.whria.net/api_m'
-api_key = ""
-
 import os
 import sys
-import json
+from urllib.parse import quote, urlparse
+
 import cv2
 import numpy as np
 import requests
 
-# For Python 2 / Python 3 compatibility
-try:
-    import urllib.parse as myurl
-except ImportError:
-    import urllib as myurl
+
+### Configuration ###
+BASE_URL = "https://app.whria.net"
+API_KEY = ""  # Enter your API key
 
 
 # Mapping from dx_code to English diagnosis name
@@ -210,137 +206,147 @@ DX_MAP = {
 }
 
 
-# For Unicode filename support
-def custom_filename(x):
-    return myurl.quote(x)
-
-
 def dxcode_to_dxname(dx_code):
-    """Convert a dx_code to its English diagnosis name (fallback to dx_code if not found)."""
+    """Convert a dx_code to its English diagnosis name."""
     return DX_MAP.get(dx_code, dx_code)
 
 
-def format_topdx(result_raw, top_k=5):
-    """Parse API JSON response and format Top-K diagnoses with probabilities (%)."""
-    data = json.loads(result_raw)
+def get_center(img):
+    """Crop the largest centered square from the input image."""
+    h, w = img.shape[:2]
+    size = min(h, w)
+    y1 = (h - size) // 2
+    x1 = (w - size) // 2
+    return img[y1:y1 + size, x1:x1 + size]
 
-    if data.get("error_msg"):
-        return f"Error: {data['error_msg']}"
 
-    topdx_list = data.get("topdx_list", [])[:top_k]
+def build_args2(meta=None, is_m2=False):
+    """Build args2 payload (XML metadata tags for /api_m2, empty string for /api_m)."""
+    if not is_m2:
+        return ""
+    meta = meta or {}
+    keys = ("id", "race", "birth", "sex", "location", "pruritus", "pain", "onset")
+    return "".join(f"<{k}>{meta.get(k, '')}</{k}>" for k in keys)
+
+
+def modelderm(url, api_key, img_input, meta=None, filename="image.webp", timeout=30):
+    """
+    Send an image to the Model Dermatology REST API (/api_m or /api_m2).
+
+    Args:
+        url (str): Endpoint URL (e.g., 'https://app.whria.net/api_m' or '.../api_m2').
+        api_key (str): API authentication key.
+        img_input (str | np.ndarray): Local file path, image URL, or OpenCV/NumPy image array.
+        meta (dict, optional): Metadata for /api_m2 (e.g., {'birth': 1980, 'sex': 'm', 'location': 'arm'}).
+        filename (str, optional): Filename sent to the server when img_input is a NumPy array.
+        timeout (int | float): Request timeout in seconds.
+
+    Returns:
+        dict: Parsed JSON response containing 'error_msg', 'cnn', and 'rcnn'.
+    """
+    # 1. Load image
+    if isinstance(img_input, str):
+        if img_input.startswith(("http://", "https://")):
+            resp = requests.get(img_input, timeout=timeout)
+            resp.raise_for_status()
+            img_arr = np.frombuffer(resp.content, np.uint8)
+            img = cv2.imdecode(img_arr, cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
+            filename = os.path.basename(urlparse(img_input).path) or filename
+        else:
+            img = cv2.imread(img_input, cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
+            filename = os.path.basename(img_input)
+    elif isinstance(img_input, np.ndarray):
+        img = img_input
+    else:
+        raise ValueError("img_input must be a file path, image URL, or numpy.ndarray")
+
+    if img is None:
+        raise ValueError(f"Failed to load image: {img_input}")
+
+    # 2. Preprocess (center-crop; resize to 256x256 for /api_m)
+    is_m2 = urlparse(url).path.rstrip("/").endswith("/api_m2")
+    crop_img = get_center(img)
+    if not is_m2:
+        crop_img = cv2.resize(crop_img, (256, 256), interpolation=cv2.INTER_CUBIC)
+
+    # 3. Encode as WebP and send POST request
+    imencoded = cv2.imencode(".webp", crop_img)[1].tobytes()
+    files = [("file", (quote(filename), imencoded, "image/webp"))]
+    data = {"args1": api_key, "args2": build_args2(meta, is_m2=is_m2)}
+
+    res = requests.post(url, files=files, data=data, timeout=timeout)
+    res.raise_for_status()
+    return res.json()
+
+
+def format_result(result, top_k=5):
+    """Format API JSON response (cnn and rcnn) into readable text."""
+    if result.get("error_msg"):
+        return f"Error: {result['error_msg']}"
+
     lines = []
-    for idx, item in enumerate(topdx_list, start=1):
-        dx_name = dxcode_to_dxname(item["dx_code"])
-        prob_pct = item["pred"] * 100
-        lines.append(f"  Top {idx}: {dx_name} - {prob_pct:.1f}%")
+
+    # CNN result
+    cnn = result.get("cnn") or {}
+    lines.append(
+        f"  [CNN] malignancy: {cnn.get('malignancy_output', 0):.1f}%, "
+        f"fine: {cnn.get('fine_output', 0):.1f}%"
+    )
+    for idx, (dx_code, pred) in enumerate(cnn.get("predictions", [])[:top_k], start=1):
+        lines.append(f"    Top {idx}: {dxcode_to_dxname(dx_code)} - {pred * 100:.1f}%")
+
+    # R-CNN results (/api_m2)
+    for box_idx, box in enumerate(result.get("rcnn") or [], start=1):
+        bbox = f"({box['x1']:.1f}, {box['y1']:.1f}, {box['x2']:.1f}, {box['y2']:.1f})"
+        lines.append(
+            f"  [RCNN #{box_idx}] bbox={bbox}, "
+            f"malignancy: {box.get('malignancy_output', 0):.1f}%, "
+            f"fine: {box.get('fine_output', 0):.1f}%"
+        )
+        for idx, (dx_code, pred) in enumerate(box.get("predictions", [])[:top_k], start=1):
+            lines.append(f"    Top {idx}: {dxcode_to_dxname(dx_code)} - {pred * 100:.1f}%")
 
     return "\n".join(lines)
 
 
-def get_center(img_org):
-    """Crop the largest centered square from the input image."""
-    h, w = img_org.shape[:2]
-    if h > w:
-        y1 = int((h - w) / 2)
-        y2 = y1 + w
-        x1, x2 = 0, w
-    else:
-        y1, y2 = 0, h
-        x1 = int((w - h) / 2)
-        x2 = x1 + h
-    return img_org[y1:y2, x1:x2]
-
-
-def modelderm(url, api_key, img_input, meta_=None, filename="image.webp"):
-    """
-    Send an image to the Model Dermatology REST API.
-
-    Args:
-        url (str): API endpoint URL.
-        api_key (str): API authentication key.
-        img_input (str | np.ndarray): Local file path, image URL, or OpenCV/NumPy image array.
-        meta_ (any, optional): Reserved metadata parameter.
-        filename (str, optional): Filename sent to the server when img_input is a NumPy array.
-    """
-    img_org = None
-
-    # 1. Load image based on input type
-    if isinstance(img_input, str):
-        if img_input.startswith(("http://", "https://")):
-            resp = requests.get(img_input, timeout=10)
-            resp.raise_for_status()
-            img_array = np.frombuffer(resp.content, np.uint8)
-            img_org = cv2.imdecode(img_array, cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
-            url_name = os.path.basename(myurl.urlparse(img_input).path)
-            if url_name:
-                filename = url_name
-        else:
-            img_org = cv2.imread(img_input, cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
-            filename = os.path.basename(img_input)
-    elif isinstance(img_input, np.ndarray):
-        img_org = img_input
-    else:
-        raise ValueError("img_input must be a file path, image URL, or numpy.ndarray")
-
-    if img_org is None:
-        raise ValueError(f"Failed to load image: {img_input}")
-
-    # 2. Center-crop to square and resize to 256x256
-    crop_img = get_center(img_org)
-    resized_img = cv2.resize(crop_img, (256, 256), interpolation=cv2.INTER_CUBIC)
-
-    # 3. Encode as WebP and send POST request
-    imencoded = cv2.imencode(".webp", resized_img)[1].tobytes()
-
-    args1_ = api_key
-    args2_ = ''
-
-    file_ = [('file', (custom_filename(filename), imencoded, 'Content-Type:image'))]
-    data_ = {'args1': args1_, 'args2': args2_}
-
-    res = requests.post(url, files=file_, data=data_)
-    return res.content
-
-
 if __name__ == "__main__":
-    ### Server Configuration ###
+    api_m_url = f"{BASE_URL.rstrip('/')}/api_m"
+    api_m2_url = f"{BASE_URL.rstrip('/')}/api_m2"
 
-    img_list = []
-    img_root = './testimgs'
-    for root, dirs, files in os.walk(img_root):
-        for fname in files:
-            ext = os.path.splitext(fname)[-1].lower()
-            if ext in (".jpg", ".jpeg", ".png", ".webp"):
-                img_path = os.path.join(root, fname)
-                img_list.append(img_path.replace('\\', '/'))
+    # Collect sample images
+    img_root = "./testimgs"
+    img_list = [
+        os.path.join(root, fname).replace("\\", "/")
+        for root, _, files in os.walk(img_root)
+        for fname in sorted(files)
+        if os.path.splitext(fname)[-1].lower() in (".jpg", ".jpeg", ".png", ".webp")
+    ]
 
-    if len(img_list) == 0:
-        print("No files found in %s" % img_root)
+    if not img_list:
+        print(f"No images found in {img_root}")
         sys.exit(0)
-    print("### %d files found in %s." % (len(img_list), img_root))
 
-    # ==========================================
-    # Example 1: Call directly with a local file path
-    # ==========================================
-    print("\n--- [Example 1] Calling with file path ---")
-    for processed_, img_path in enumerate(img_list):
-        print("Processing (%d/%d) : %s" % (processed_ + 1, len(img_list), img_path))
-        result_raw = modelderm(server_url, api_key, img_path).decode('unicode_escape')
-        print(format_topdx(result_raw))
+    print(f"### Found {len(img_list)} image(s) in {img_root}")
 
-    # ==========================================
-    # Example 2: Call with an OpenCV (NumPy) array
-    # ==========================================
-    print("\n--- [Example 2] Calling with OpenCV (NumPy) array ---")
-    for processed_, img_path in enumerate(img_list):
-        print("Processing (%d/%d) : %s" % (processed_ + 1, len(img_list), img_path))
-        img_cv2 = cv2.imread(img_path, cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
-        # Pass `filename` explicitly to preserve the original filename on the server
-        result_raw = modelderm(server_url, api_key, img_cv2, filename=os.path.basename(img_path)).decode('unicode_escape')
-        print(format_topdx(result_raw))
+    # Example 1: /api_m (CNN classification)
+    print(f"\n--- [Example 1] /api_m ({api_m_url}) ---")
+    for idx, img_path in enumerate(img_list, start=1):
+        print(f"({idx}/{len(img_list)}) {img_path}")
+        result = modelderm(api_m_url, API_KEY, img_path)
+        print(format_result(result))
 
-    # Example 3 (Reference): Calling with an image URL
-    # result_raw = modelderm(server_url, api_key, "https://example.com/sample.jpg").decode('unicode_escape')
-    # print(format_topdx(result_raw))
+    # Example 2: /api_m2 (CNN + R-CNN lesion detection, optional metadata)
+    print(f"\n--- [Example 2] /api_m2 ({api_m2_url}) ---")
+    for idx, img_path in enumerate(img_list, start=1):
+        print(f"({idx}/{len(img_list)}) {img_path}")
+        result = modelderm(api_m2_url, API_KEY, img_path)
+        # Optional metadata: modelderm(api_m2_url, API_KEY, img_path, meta={"birth": 1980, "sex": "m"})
+        print(format_result(result))
+
+    # Example 3: OpenCV (NumPy) array or Image URL
+    # img_cv2 = cv2.imread(img_list[0], cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
+    # result = modelderm(api_m_url, API_KEY, img_cv2, filename=os.path.basename(img_list[0]))
+    # result = modelderm(api_m_url, API_KEY, "https://example.com/sample.jpg")
+    # print(format_result(result))
 
     print("\nFINISHED")
