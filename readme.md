@@ -7,9 +7,10 @@
 | Endpoint | Model | Input Image | Notes |
 | :--- | :--- | :--- | :--- |
 | `/api_m` | **Build2022 Flash** | Square (`256x256`) | INT8 QAT model (CNN classification) |
-| `/api_m2` | **Build2025** | Square (center-cropped; up to `1500x1500`) | CNN + R-CNN lesion detection. **Per-IP rate limits apply due to limited GPU resources.** |
+| `/api_m2` | **Build2025** | Square (max `1500x1500`) | CNN + R-CNN lesion detection. **Per-IP rate limits apply due to limited GPU resources.** |
 
-> **Important:** The provided `modelderm()` function automatically center-crops input images (and resizes them to `256x256` for `/api_m`) before sending them to the server.
+> **Important:** The provided `modelderm()` function automatically center-crops input images (resizing to `256x256` for `/api_m`, or downscaling to at most `1500x1500` for `/api_m2`) before sending them to the server.
+
 
 ---
 
@@ -24,7 +25,7 @@
 | Build2024 (npj Digital Medicine 2025) | 67.5 | 86.8 | 91.8 | 0.961 |
 | **Build2025 (`/api_m2`)** | **72.4** | **90.2** | **94.2** | **0.967** |
 
-*Note: `/api_m` serves an INT8 quantization-aware trained (QAT) version of the Build2022 Flash model. `/api_m2` serves the Build2025 model and is subject to per-IP usage limits due to GPU resource constraints.*
+*Note: `/api_m` serves an INT8 quantization-aware trained (QAT) version of the Build2022 Flash model. `/api_m2` serves the Build2025 model.*
 
 ---
 
