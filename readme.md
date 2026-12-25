@@ -7,9 +7,9 @@ This API is **free** to use for any purpose, including commercial use. For stati
 | Endpoint | Model | Input Image | Notes |
 | :--- | :--- | :--- | :--- |
 | `/api_m` | **Build2022 Flash** | Square (`256x256`) |  |
-| `/api_m2` | **Build2025** | Square (max `1500x1500`) | **Per-IP rate limits apply.** |
+| `/api_m2` | **Build2025** | Square (max `1500x1500`) | **Per-IP rate limit** |
 
-> **Important:** The provided `modelderm()` function automatically center-crops input images (resizing to `256x256` for `/api_m`, or downscaling to at most `1500x1500` for `/api_m2`) before sending them to the server.
+> **Important:** The provided `modelderm()` function center-crops input images (resizing to `256x256` for `/api_m`, or downscaling to at most `1500x1500` for `/api_m2`) before sending them to the server.
 
 ---
 
