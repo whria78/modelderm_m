@@ -130,7 +130,7 @@ DX_MAP = {
     "normalnail": "Normal nail",
     "nummulareczema": "Nummular eczema",
     "onycholysis": "Onycholysis",
-    "onychomycosis": "Onychomysosis",
+    "onychomycosis": "Onychomycosis",
     "organoidnevus": "Orgarnoid nevus",
     "otanevus": "Ota nevus",
     "palmoplantarpustulosis": "Palmoplantar pustulosis",
