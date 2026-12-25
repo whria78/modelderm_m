@@ -13,7 +13,7 @@ This API is **free** to use for any purpose, including commercial use. For stati
 
 ---
 
-## TEST = Edinburgh Dataset
+## TEST = Edinburgh Dataset (n = 1,300)
 
 | Model | Top-1 (%) | Top-3 (%) | Top-5 (%) | Malignancy (AUC) |
 | :--- | :---: | :---: | :---: | :---: |

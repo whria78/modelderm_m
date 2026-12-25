@@ -331,14 +331,14 @@ if __name__ == "__main__":
     print(f"### Found {len(img_list)} image(s) in {img_root}")
 
     # Example 1: /api_m (CNN classification)
-    print(f"\n--- [Example 1] /api_m ({api_m_url}) ---")
+    print(f"\n--- [/api_m] ---")
     for idx, img_path in enumerate(img_list, start=1):
         print(f"({idx}/{len(img_list)}) {img_path}")
         result = modelderm(api_m_url, API_KEY, img_path)
         print(format_result(result))
 
     # Example 2: /api_m2 (CNN + R-CNN lesion detection, optional metadata)
-    print(f"\n--- [Example 2] /api_m2 ({api_m2_url}) ---")
+    print(f"\n--- [/api_m2] ---")
     for idx, img_path in enumerate(img_list, start=1):
         print(f"({idx}/{len(img_list)}) {img_path}")
         result = modelderm(api_m2_url, API_KEY, img_path)
