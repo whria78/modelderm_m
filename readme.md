@@ -35,7 +35,7 @@ This API is **free** to use for any purpose, including commercial use. For stati
 
 --- [/api_m] ---
 (1/1) ./testimgs/1.jpg
-  [CNN] malignancy: 18.1%, fine: 100.0
+  [CNN] malignancy: 18.1, fine: 100.0
     Top 1: Melanocytic nevus - 68.3%
     Top 2: Dysplastic nevus - 15.3%
     Top 3: Melanonychia - 9.3%
