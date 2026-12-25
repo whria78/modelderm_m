@@ -1,6 +1,6 @@
 # Model Dermatology API
 
-This API is **free** to use for any purpose, including commercial use. For statistical purposes, request metadata and prediction results may be stored, **but submitted images are never stored on the server**.
+This 186-disease-classifier API is **free** to use for any purpose, including commercial use. For statistical purposes, request metadata and prediction results may be stored, **but submitted images are never stored on the server**.
 
 ## Endpoints
 
