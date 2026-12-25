@@ -33,7 +33,7 @@ This API is **free** to use for any purpose, including commercial use. For stati
 ```text
 ### Found 1 image(s) in ./testimgs
 
---- [Example 1] /api_m ([https://app.whria.net/api_m](https://app.whria.net/api_m)) ---
+--- [/api_m] ---
 (1/1) ./testimgs/1.jpg
   [CNN] malignancy: 18.1%, fine: 100.0
     Top 1: Melanocytic nevus - 68.3%
@@ -42,7 +42,7 @@ This API is **free** to use for any purpose, including commercial use. For stati
     Top 4: Nonspecific (normal) - 3.1%
     Top 5: Scar - 1.7%
 
---- [Example 2] /api_m2 ([https://app.whria.net/api_m2](https://app.whria.net/api_m2)) ---
+--- [/api_m2] ---
 (1/1) ./testimgs/1.jpg
   [CNN] malignancy: 4.4, fine: 99.0
     Top 1: Melanocytic nevus - 85.0%
